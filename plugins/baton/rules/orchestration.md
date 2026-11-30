@@ -45,7 +45,7 @@ Les questions simples, l'exploration et les petites explications (sans modificat
 ### 2.2 Création d'un ticket
 
 1. ID : `T-` + numéro à 4 chiffres suivant le plus grand de `INDEX.md`, puis slug court. Dossier : `.tracking/T-0001-slug/`.
-2. Copie `{{PLUGIN_ROOT}}/templates/ticket.md` et `journal.md` dans le dossier et remplis-les : intention, critères d'acceptation **vérifiables**, périmètre dedans/dehors, plan.
+2. Lance `sh "{{PLUGIN_ROOT}}/scripts/new-ticket.sh" T-0001-slug` (crée le dossier avec `ticket.md` et `journal.md`), puis remplis-les : intention, critères d'acceptation **vérifiables**, périmètre dedans/dehors, plan.
 3. Ajoute la ligne dans `.tracking/INDEX.md`.
 4. Lance le **planner** avec le texte de la demande et le chemin du ticket (même pour un ticket réutilisé dont la demande ajoute du périmètre).
    - Verdict `QUESTIONS` : pose ses questions à l'utilisateur avec l'outil `AskUserQuestion` (options et recommandation incluses), reporte les réponses dans `ticket.md` et `journal.md`, puis relance le planner. Ne lance ni developer ni tester tant que le verdict n'est pas `PRÊT`.

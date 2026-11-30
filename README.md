@@ -9,6 +9,7 @@ Harness agentique pour Claude Code, distribué comme plugin : une demande devien
 | `plugins/baton/rules/` | orchestration, injectée au démarrage dans les projets initialisés |
 | `plugins/baton/hooks/` | injection des règles, droits d'écriture de planner et reviewer, rappel Graphify |
 | `plugins/baton/templates/` | modèles de tickets et de `CLAUDE.md` |
+| `plugins/baton/scripts/` | initialisation d'un projet et création d'un ticket |
 | `plugins/baton/skills/` | `/baton:init` et `/baton:upgrade` |
 
 Caveman et Ponytail sont des dépendances. RTK, Graphify et `jq` s'installent sur la machine ; `/baton:init` les vérifie.
