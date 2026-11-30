@@ -24,6 +24,8 @@ tmp=$(mktemp -d) && mkdir "$tmp/.tracking" && touch "$tmp/.tracking/INDEX.md"
 out=$(CLAUDE_PROJECT_DIR="$tmp" CLAUDE_PLUGIN_ROOT="$G" "$G/hooks/session-start.sh")
 case "$out" in *"{{PLUGIN_ROOT}}"*) r=1 ;; *"$G/scripts/new-ticket.sh"*) r=0 ;; *) r=1 ;; esac
 check "projet initialisé : règles injectées, chemin résolu" 0 "$r"
+# marge sous le seuil supposé de 10 000 caractères d'un contexte de hook (chemin du plugin compris)
+check "règles injectées sous 10 000 caractères" 0 "$([ "$(printf %s "$out" | wc -m)" -lt 10000 ]; echo $?)"
 (cd "$tmp" && rm -rf .tracking && printf 'node_modules' > .gitignore && CLAUDE_PROJECT_DIR="$tmp" sh "$G/scripts/scaffold.sh" >/dev/null)
 check "scaffold : fichiers créés" 0 "$([ -f "$tmp/.tracking/INDEX.md" ] && [ -f "$tmp/.tracking/README.md" ] && [ -s "$tmp/.tracking/baton-version" ]; echo $?)"
 check "scaffold : .gitignore complété sans coller les lignes" 0 "$(grep -qx node_modules "$tmp/.gitignore" && grep -qx graphify-out/ "$tmp/.gitignore"; echo $?)"
