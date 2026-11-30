@@ -1,0 +1,30 @@
+#!/bin/sh
+# Auto-test des hooks et validation des manifestes.
+cd "$(dirname "$0")/.." || exit 1
+G="$PWD/plugins/baton"
+fail=0
+check() { # description attendu obtenu
+  if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1 (attendu $2, obtenu $3)"; fail=1; fi
+}
+guard() { # agent chemin
+  printf '{"agent_type":"%s","tool_input":{"file_path":"%s"}}' "$1" "$2" |
+    CLAUDE_PROJECT_DIR=/p "$G/hooks/tracking-only.sh" >/dev/null 2>&1
+  echo $?
+}
+check "planner écrit dans .tracking" 0 "$(guard baton:planner /p/.tracking/T-0001/ticket.md)"
+check "planner bloqué hors .tracking" 2 "$(guard baton:planner /p/src/a.ts)"
+check "reviewer bloqué hors .tracking" 2 "$(guard baton:reviewer /p/src/a.ts)"
+check "traversée avec .. bloquée" 2 "$(guard baton:planner /p/.tracking/../src/a.ts)"
+check "developer libre" 0 "$(guard baton:developer /p/src/a.ts)"
+check "session principale libre" 0 "$(guard '' /p/src/baton:planner.md)"
+out=$(CLAUDE_PROJECT_DIR=/nonexistent CLAUDE_PLUGIN_ROOT="$G" "$G/hooks/session-start.sh")
+case "$out" in *"/baton:init"*) r=0 ;; *) r=1 ;; esac
+check "projet non initialisé : propose init" 0 "$r"
+tmp=$(mktemp -d) && mkdir "$tmp/.tracking" && touch "$tmp/.tracking/INDEX.md"
+out=$(CLAUDE_PROJECT_DIR="$tmp" CLAUDE_PLUGIN_ROOT="$G" "$G/hooks/session-start.sh")
+case "$out" in *"{{PLUGIN_ROOT}}"*) r=1 ;; *"$G/templates/ticket.md"*) r=0 ;; *) r=1 ;; esac
+check "projet initialisé : règles injectées, chemin résolu" 0 "$r"
+rm -rf "$tmp"
+claude plugin validate . >/dev/null 2>&1; check "marketplace valide" 0 $?
+claude plugin validate plugins/baton >/dev/null 2>&1; check "plugin valide" 0 $?
+exit $fail

@@ -1,0 +1,13 @@
+{
+  "name": "baton",
+  "version": "0.1.0",
+  "description": "Orchestration par tickets : planner, developer, tester, reviewer, avec validation humaine à chaque étape.",
+  "author": {
+    "name": "Malone Julienne"
+  },
+  "repository": "https://github.com/MaloneJulienne/agent-harness",
+  "dependencies": [
+    "caveman@caveman",
+    "ponytail@ponytail"
+  ]
+}
